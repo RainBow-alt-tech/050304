@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex">
+    <nav class="sidebar bg-dark text-white" style="width: 250px; min-height: 100vh;">
+        <div class="p-4 border-bottom border-secondary">
+            <a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none text-white">
+                <i class="bi bi-journal-text fs-4 me-2"></i>
+                <span class="fs-5">博客管理</span>
+            </a>
+        </div>
+        
+        <ul class="nav flex-column p-3">
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-link text-white {% if request.endpoint == 'admin.dashboard' %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-speedometer2 me-2"></i> 仪表盘
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.posts') }}" class="nav-link text-white {% if 'posts' in request.endpoint %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-file-text me-2"></i> 文章管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.categories') }}" class="nav-link text-white {% if request.endpoint == 'admin.categories' %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-folder me-2"></i> 分类管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.tags') }}" class="nav-link text-white {% if request.endpoint == 'admin.tags' %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-tags me-2"></i> 标签管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.comments') }}" class="nav-link text-white {% if request.endpoint == 'admin.comments' %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-chat-text me-2"></i> 评论管理
+                    {% set pending_count = pending_comments if pending_comments is defined else 0 %}
+                    {% if pending_count > 0 %}
+                    <span class="badge bg-danger ms-2">{{ pending_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a href="{{ url_for('admin.users') }}" class="nav-link text-white {% if request.endpoint == 'admin.users' %}bg-primary rounded{% endif %}">
+                    <i class="bi bi-people me-2"></i> 用户管理
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <div class="flex-grow-1 bg-light">
+        <header class="bg-white shadow-sm py-3 px-4 d-flex justify-content-between align-items-center">
+            <div>
+                <button class="btn btn-outline-secondary d-lg-none" type="button" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+            <div class="d-flex align-items-center">
+                <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary me-3" target="_blank">
+                    <i class="bi bi-eye"></i> 查看网站
+                </a>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('admin.profile') }}">
+                            <i class="bi bi-person"></i> 个人资料
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('main.logout') }}">
+                            <i class="bi bi-box-arrow-right"></i> 退出登录
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        
+        <main class="p-4">
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_style %}
+.sidebar .nav-link {
+    transition: background-color 0.2s;
+}
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 0.25rem;
+}
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "admin/base.html" %}
+
+{% block title %}分类管理 - 博客管理系统{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">分类管理</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-plus-lg text-primary"></i> 新建分类</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.new_category') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">分类名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">分类描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 创建分类
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-folder text-primary"></i> 分类列表</h5>
+                <span class="badge bg-secondary">{{ categories|length }} 个分类</span>
+            </div>
+            <div class="card-body">
+                {% if categories %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ID</th>
+                                <th>名称</th>
+                                <th style="width: 100px;">文章数</th>
+                                <th style="width: 150px;">创建时间</th>
+                                <th style="width: 150px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr>
+                                <td>{{ category.id }}</td>
+                                <td>
+                                    <strong>{{ category.name }}</strong>
+                                    {% if category.description %}
+                                    <p class="text-muted small mb-0 mt-1">{{ category.description }}</p>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ category.posts.count() }}</span>
+                                </td>
+                                <td>{{ category.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#editModal{{ category.id }}">
+                                        <i class="bi bi-pencil"></i> 编辑
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            onclick="confirmDelete({{ category.id }}, '{{ category.name|escape }}')">
+                                        <i class="bi bi-trash"></i> 删除
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <div class="modal fade" id="editModal{{ category.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="POST" action="{{ url_for('admin.edit_category', category_id=category.id) }}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">编辑分类</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">分类名称</label>
+                                                    <input type="text" class="form-control" name="name" value="{{ category.name }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">分类描述</label>
+                                                    <textarea class="form-control" name="description" rows="3">{{ category.description or '' }}</textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                                <button type="submit" class="btn btn-primary">保存更改</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-folder-x" style="font-size: 3rem;"></i>
+                    <p class="mt-2">暂无分类，创建一个开始吧！</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" method="POST" style="display: none;">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmDelete(id, name) {
+    if (confirm('确定要删除分类 "' + name + '" 吗？只有当分类下没有文章时才能删除。')) {
+        const form = document.getElementById('deleteForm');
+        form.action = '/admin/categories/' + id + '/delete';
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

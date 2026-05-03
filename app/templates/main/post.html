@@ -1,0 +1,182 @@
+{% extends "main/base.html" %}
+
+{% block title %}{{ post.title }} - 我的博客{% endblock %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <article class="card shadow-sm">
+            {% if post.featured_image %}
+            <img src="{{ post.featured_image }}" class="card-img-top" alt="{{ post.title }}" style="height: 300px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-secondary">
+                        <i class="bi bi-folder"></i> {{ post.category.name if post.category else '未分类' }}
+                    </span>
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar"></i> {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        <span class="ms-2"><i class="bi bi-eye"></i> {{ post.views }} 浏览</span>
+                    </div>
+                </div>
+                
+                <h1 class="card-title h3 mb-4">{{ post.title }}</h1>
+                
+                {% if post.tags %}
+                <div class="mb-4">
+                    <i class="bi bi-tags"></i>
+                    {% for tag in post.tags %}
+                    <a href="{{ url_for('main.tag', tag_id=tag.id) }}" class="badge bg-light text-dark text-decoration-none me-1">
+                        {{ tag.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="post-content">
+                    {{ post.content|safe }}
+                </div>
+                
+                {% if post.author %}
+                <div class="card mt-4 bg-light">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="bi bi-person fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">{{ post.author.username }}</h5>
+                                <small class="text-muted">发布于 {{ post.created_at.strftime('%Y-%m-%d') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-chat"></i> 评论 ({{ comments|length }})
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.add_comment', post_id=post.id) }}" class="mb-4">
+                    {% if not current_user.is_authenticated %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">昵称</label>
+                            <input type="text" name="author_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" name="author_email" class="form-control" required>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">评论内容</label>
+                        <textarea name="content" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> 发表评论
+                    </button>
+                </form>
+                
+                {% for comment in comments %}
+                <div class="d-flex mb-4 pb-4 border-bottom">
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ comment.author_name or (comment.author.username if comment.author else '匿名用户') }}</strong>
+                            <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-0">{{ comment.content }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-chat-square" style="font-size: 2rem;"></i>
+                    <p class="mt-2">暂无评论，快来抢沙发吧！</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <aside>
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-clock-history"></i> 最新文章
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for post in recent_posts %}
+                    <a href="{{ url_for('main.post', post_id=post.id) }}" class="list-group-item list-group-item-action">
+                        <h6 class="mb-1">{{ post.title }}</h6>
+                        <small class="text-muted">{{ post.created_at.strftime('%Y-%m-%d') }}</small>
+                    </a>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted">
+                        暂无文章
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-tags"></i> 标签云
+                </div>
+                <div class="card-body">
+                    {% for tag in tags %}
+                    <a href="{{ url_for('main.tag', tag_id=tag.id) }}" class="badge bg-secondary text-decoration-none me-1 mb-1">
+                        {{ tag.name }} ({{ tag.posts.count() }})
+                    </a>
+                    {% else %}
+                    <span class="text-muted">暂无标签</span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-folder"></i> 文章分类
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for category in categories %}
+                    <a href="{{ url_for('main.category', category_id=category.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        {{ category.name }}
+                        <span class="badge bg-primary rounded-pill">{{ category.posts.filter_by(status='published').count() }}</span>
+                    </a>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted">
+                        暂无分类
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_style %}
+.post-content {
+    line-height: 1.8;
+}
+.post-content p {
+    margin-bottom: 1rem;
+}
+.post-content h1, .post-content h2, .post-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+}
+{% endblock %}
